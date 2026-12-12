@@ -95,7 +95,7 @@ function toast(t){const e=$('#toast');e.textContent=t;e.style.opacity=1;clearTim
 function tog(id){['auth','form'].forEach(x=>{$('#'+x).hidden=x!==id||!$('#'+x).hidden});}
 
 function chips(){$('#chips').replaceChildren(...['All',...CATS].map(c=>h('button',{class:'chip'+(c===cat?' on':''),onclick:()=>{cat=c;chips();render()}},c)))}
-function top(){$('#acts').replaceChildren(
+function renderTop(){$('#acts').replaceChildren(
   user?h('button',{class:'pri',onclick:()=>tog('form')},'+ Post'):h('button',{class:'pri',onclick:()=>tog('auth')},'Sign in'),
   user&&h('button',{class:'chip',onclick:()=>sb.auth.signOut()},'Sign out'))}
 $('#fC').append(...CATS.map(c=>h('option',{value:c},c)));
@@ -175,11 +175,11 @@ async function load(){
   if(m.error)$('#note').textContent='Can’t load the board: '+m.error.message;
   mods=m.data||[];comments=c.data||[];likes=l.data||[];ready=true;render()}
 
-chips();top();render();
+chips();renderTop();render();
 if(SUPABASE_URL.startsWith('PASTE')){ready=true;$('#note').textContent='Setup needed: paste your Supabase project URL and anon key at the top of the script in index.html.';render()}
 else{
   sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-  sb.auth.onAuthStateChange((_e,s)=>{user=s&&s.user||null;top();render()});
+  sb.auth.onAuthStateChange((_e,s)=>{user=s&&s.user||null;renderTop();render()});
   load();
 }
 </script>
