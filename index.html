@@ -84,6 +84,7 @@ h3{font:700 22px/1.1 'Barlow Condensed',sans-serif;margin:8px 0 4px}
 const SUPABASE_URL='https://icthubhhsalultkugpyl.supabase.co';
 const SUPABASE_KEY='sb_publishable_ALynSTp3H2_-DDeoygDZXg__A7NVmUh';
 
+window.addEventListener('error',e=>{const n=document.getElementById('note');if(n)n.textContent='Error: '+e.message+' (line '+e.lineno+')'});
 const $=s=>document.querySelector(s);
 const h=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,v]of Object.entries(a)){if(x==='class')e.className=v;else if(x.startsWith('on'))e[x]=v;else e.setAttribute(x,v)}e.append(...k.flat().filter(x=>x!=null&&x!==false));return e};
 const CATS=['Ideas','Handling','Graphics','Vehicles','Scripts','Other'];
@@ -95,9 +96,9 @@ function toast(t){const e=$('#toast');e.textContent=t;e.style.opacity=1;clearTim
 function tog(id){['auth','form'].forEach(x=>{$('#'+x).hidden=x!==id||!$('#'+x).hidden});}
 
 function chips(){$('#chips').replaceChildren(...['All',...CATS].map(c=>h('button',{class:'chip'+(c===cat?' on':''),onclick:()=>{cat=c;chips();render()}},c)))}
-function renderTop(){$('#acts').replaceChildren(
+function renderTop(){$('#acts').replaceChildren(...[
   user?h('button',{class:'pri',onclick:()=>tog('form')},'+ Post'):h('button',{class:'pri',onclick:()=>tog('auth')},'Sign in'),
-  user&&h('button',{class:'chip',onclick:()=>sb.auth.signOut()},'Sign out'))}
+  user&&h('button',{class:'chip',onclick:()=>sb.auth.signOut()},'Sign out')].filter(Boolean))}
 $('#fC').append(...CATS.map(c=>h('option',{value:c},c)));
 $('#fF').onchange=e=>{const l=[...e.target.files];files=l;
   if(l.length>8||l.some(f=>f.size>50*1024*1024)){e.target.value='';files=[];toast('Up to 8 files, 50 MB each')}};
@@ -177,6 +178,7 @@ async function load(){
 
 chips();renderTop();render();
 if(SUPABASE_URL.startsWith('PASTE')){ready=true;$('#note').textContent='Setup needed: paste your Supabase project URL and anon key at the top of the script in index.html.';render()}
+else if(typeof supabase==='undefined'){ready=true;$('#note').textContent='Could not load the Supabase library (blocked or offline).';render()}
 else{
   sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
   sb.auth.onAuthStateChange((_e,s)=>{user=s&&s.user||null;renderTop();render()});
