@@ -45,6 +45,12 @@ h3{font:700 22px/1.1 'Barlow Condensed',sans-serif;margin:8px 0 4px}
 .row{display:flex;gap:6px;margin-top:8px}
 .empty{color:var(--mute);text-align:center;padding:36px 10px}
 .note{font-size:12px;color:var(--mute);margin:8px 0 0}
+.pics{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.pics img{width:calc(50% - 3px);aspect-ratio:4/3;object-fit:cover;border-radius:6px;border:1px solid var(--line);background:var(--field);cursor:zoom-in}
+.pics img:only-child{width:100%;aspect-ratio:auto;max-height:360px}
+#viewer{position:fixed;inset:0;z-index:40;background:rgba(10,6,20,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
+#viewer[hidden]{display:none}
+#viewer img{max-width:100%;max-height:78vh;object-fit:contain;border-radius:6px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:30;max-width:90%;text-align:center}
 </style>
 </head>
@@ -77,6 +83,7 @@ h3{font:700 22px/1.1 'Barlow Condensed',sans-serif;margin:8px 0 4px}
 <p class="note" id="note"></p>
 <div id="feed"></div>
 </div>
+<div id="viewer" hidden><img id="viewerImg" alt=""><div class="acts"><a class="b dl" id="viewerDl" target="_blank" rel="noopener noreferrer">⬇ Download</a><button class="b" id="viewerX" style="color:#fff">Close</button></div></div>
 <div id="toast" role="status"></div>
 
 <script>
@@ -89,6 +96,8 @@ const $=s=>document.querySelector(s);
 const h=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,v]of Object.entries(a)){if(x==='class')e.className=v;else if(x.startsWith('on'))e[x]=v;else e.setAttribute(x,v)}e.append(...k.flat().filter(x=>x!=null&&x!==false));return e};
 const CATS=['Ideas','Handling','Graphics','Vehicles','Scripts','Other'];
 let sb,user=null,mods=[],comments=[],likes=[],cat='All',openC=null,files=[],pend=false,mode='in',ready=false;
+const isImg=f=>/\.(jpe?g|png|gif|webp|avif)$/i.test(f.name||'');
+function openImg(f){$('#viewerImg').src=f.url;$('#viewerDl').href=f.url;$('#viewerDl').setAttribute('download',f.name);$('#viewer').hidden=false}
 const safe=u=>typeof u==='string'&&u.startsWith('https://');
 const ago=t=>{const s=(Date.now()-Date.parse(t))/1000;return s<60?'just now':s<3600?Math.floor(s/60)+' min ago':s<86400?Math.floor(s/3600)+' h ago':Math.floor(s/86400)+' d ago'};
 const nm=()=>(user&&(user.user_metadata.name||user.email.split('@')[0]))||'Anonymous';
@@ -125,15 +134,16 @@ function render(){
 }
 function card(m){
   const n=likes.filter(l=>l.mod_id===m.id).length,mine=user&&likes.some(l=>l.mod_id===m.id&&l.user_id===user.id);
-  const cs=comments.filter(c=>c.mod_id===m.id),o=openC===m.id;
+  const cs=comments.filter(c=>c.mod_id===m.id),o=openC===m.id,fl=(m.files||[]).filter(f=>safe(f.url)),pics=fl.filter(isImg),others=fl.filter(f=>!isImg(f));
   return h('article',{class:'card'},
     h('div',{class:'meta'},h('span',{class:'tag'},m.cat||'Other'),h('span',{},(m.author||'Anonymous')+' · '+ago(m.created_at))),
     h('h3',{},m.title),
     m.descr&&h('p',{class:'desc'},m.descr),
+    pics.length>0&&h('div',{class:'pics'},...pics.map(f=>h('img',{src:f.url,alt:f.name,loading:'lazy',onclick:()=>openImg(f)}))),
     h('div',{class:'acts'},
       h('button',{class:'b'+(mine?' on':''),onclick:()=>like(m,mine)},'👍 '+n),
       h('button',{class:'b',onclick:()=>{openC=o?null:m.id;render()}},'💬 '+cs.length),
-      ...(m.files||[]).filter(f=>safe(f.url)).map(f=>h('a',{class:'b dl',href:f.url,target:'_blank',rel:'noopener noreferrer',download:f.name,onclick:()=>sb.rpc('bump_dl',{mod:m.id})},'⬇ '+f.name)),
+      ...others.map(f=>h('a',{class:'b dl',href:f.url,target:'_blank',rel:'noopener noreferrer',download:f.name,onclick:()=>sb.rpc('bump_dl',{mod:m.id})},'⬇ '+f.name)),
       safe(m.link)&&h('a',{class:'b dl',href:m.link,target:'_blank',rel:'noopener noreferrer',onclick:()=>sb.rpc('bump_dl',{mod:m.id})},'🔗 Download link'),
       m.dls>0&&h('span',{class:'meta'},m.dls+' downloads'),
       user&&m.user_id===user.id&&h('button',{class:'b del',onclick:e=>del(e.target,m)},'Delete')),
@@ -176,6 +186,8 @@ async function load(){
   if(m.error)$('#note').textContent='Can’t load the board: '+m.error.message;
   mods=m.data||[];comments=c.data||[];likes=l.data||[];ready=true;render()}
 
+$('#viewerX').onclick=()=>{$('#viewer').hidden=true;$('#viewerImg').removeAttribute('src')};
+$('#viewer').onclick=e=>{if(e.target.id==='viewer')$('#viewerX').click()};
 chips();renderTop();render();
 if(SUPABASE_URL.startsWith('PASTE')){ready=true;$('#note').textContent='Setup needed: paste your Supabase project URL and anon key at the top of the script in index.html.';render()}
 else if(typeof supabase==='undefined'){ready=true;$('#note').textContent='Could not load the Supabase library (blocked or offline).';render()}
