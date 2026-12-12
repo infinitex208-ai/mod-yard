@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xtreme’s Mod Yard – Ideas, mods &amp; downloads</title>
+<meta name="description" content="Community board for gamers and modders. Post ideas, share mods, vote, comment and download files.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.4/dist/umd/supabase.js"></script>
+<style>
+:root{--bg:#e4dcf0;--card:#f3eefa;--ink:#1b1030;--mute:#5e5278;--line:#c5b8dc;--acc:#7c3aed;--on:#fff;--field:#faf7ff;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#130c1f;--card:#1d1430;--ink:#efe9fb;--mute:#a597c2;--line:#33264d;--acc:#a78bfa;--on:#130c1f;--field:#160f26;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 Barlow,system-ui,sans-serif}
+.wrap{max-width:600px;margin:0 auto;padding:0 14px 40px}
+header{position:sticky;top:0;z-index:10;background:var(--bg);padding:12px 0 8px;border-bottom:3px solid var(--acc)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#acts{display:flex;gap:6px;align-items:center}
+h1{font:700 26px/1 'Barlow Condensed',sans-serif;margin:0;letter-spacing:.5px}
+h1 small{display:block;font:400 12px Barlow;color:var(--mute);letter-spacing:0;margin-top:3px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px}
+.chip{flex:none;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:99px;padding:5px 12px;font:600 13px Barlow}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button{font-family:inherit;cursor:pointer}
+.pri{background:var(--acc);color:var(--on);border:0;border-radius:6px;padding:10px 14px;font:700 16px 'Barlow Condensed';letter-spacing:.4px}
+.form{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:8px;padding:14px;margin:14px 0}
+.form[hidden]{display:none}
+label{display:block;font:600 12px Barlow;color:var(--mute);margin:10px 0 3px}
+input,select,textarea{width:100%;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:9px 10px;font:400 15px Barlow}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc)}
+textarea{min-height:84px;resize:vertical}
+.link{background:none;border:0;color:var(--acc);font:600 13px Barlow;padding:8px 0;text-decoration:underline}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin:14px 0}
+.meta{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mute);align-items:center}
+.tag{background:var(--ink);color:var(--bg);font:700 12px 'Barlow Condensed';padding:2px 8px;border-radius:3px;letter-spacing:.4px}
+h3{font:700 22px/1.1 'Barlow Condensed',sans-serif;margin:8px 0 4px}
+.desc{margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.acts{display:flex;flex-wrap:wrap;gap:6px}
+.b{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:6px;padding:6px 10px;font:600 13px Barlow;text-decoration:none;display:inline-block}
+.b.on{border-color:var(--acc);color:var(--acc)}
+.b.dl{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.b.del{color:var(--mute);margin-left:auto}
+.cm{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}
+.cm p{margin:6px 0;overflow-wrap:anywhere}
+.row{display:flex;gap:6px;margin-top:8px}
+.empty{color:var(--mute);text-align:center;padding:36px 10px}
+.note{font-size:12px;color:var(--mute);margin:8px 0 0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:30;max-width:90%;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="top"><h1>Xtreme’s Mod Yard<small>Post ideas. Share mods. Download and vote.</small></h1><div id="acts"></div></div>
+  <div class="chips" id="chips"></div>
+</header>
+
+<form class="form" id="auth" hidden onsubmit="return false">
+  <b id="aTitle">Sign in</b>
+  <div id="aNameRow" hidden><label for="aN">Display name</label><input id="aN" maxlength="30" autocomplete="nickname"></div>
+  <label for="aE">Email</label><input id="aE" type="email" autocomplete="email">
+  <label for="aP">Password (6+ characters)</label><input id="aP" type="password" autocomplete="current-password">
+  <button class="pri" id="aGo" style="width:100%;margin-top:14px">Sign in</button>
+  <button class="link" id="aSwap" type="button">New here? Create an account</button>
+</form>
+
+<form class="form" id="form" hidden onsubmit="return false">
+  <label for="fC">Category</label><select id="fC"></select>
+  <label for="fT">Title</label><input id="fT" maxlength="80" placeholder="e.g. Realistic night lighting for timecyc">
+  <label for="fD">Details</label><textarea id="fD" maxlength="2000" placeholder="What is it, how do you install it, what changed?"></textarea>
+  <label for="fF">Attach files (optional, up to 8 files, 50 MB each, any type including .zip)</label>
+  <input id="fF" type="file" multiple>
+  <label for="fL">Or a download link (optional, https only)</label><input id="fL" type="url" placeholder="https://">
+  <button class="pri" id="postBtn" style="width:100%;margin-top:14px">Publish</button>
+</form>
+
+<p class="note" id="note"></p>
+<div id="feed"></div>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+// 1) Paste your two Supabase values here (Project Settings > API). The anon key is meant to be public.
+const SUPABASE_URL='https://icthubhhsalultkugpyl.supabase.co';
+const SUPABASE_KEY='sb_publishable_ALynSTp3H2_-DDeoygDZXg__A7NVmUh';
+
+const $=s=>document.querySelector(s);
+const h=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,v]of Object.entries(a)){if(x==='class')e.className=v;else if(x.startsWith('on'))e[x]=v;else e.setAttribute(x,v)}e.append(...k.flat().filter(x=>x!=null&&x!==false));return e};
+const CATS=['Ideas','Handling','Graphics','Vehicles','Scripts','Other'];
+let sb,user=null,mods=[],comments=[],likes=[],cat='All',openC=null,files=[],pend=false,mode='in',ready=false;
+const safe=u=>typeof u==='string'&&u.startsWith('https://');
+const ago=t=>{const s=(Date.now()-Date.parse(t))/1000;return s<60?'just now':s<3600?Math.floor(s/60)+' min ago':s<86400?Math.floor(s/3600)+' h ago':Math.floor(s/86400)+' d ago'};
+const nm=()=>(user&&(user.user_metadata.name||user.email.split('@')[0]))||'Anonymous';
+function toast(t){const e=$('#toast');e.textContent=t;e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.opacity=0,2600)}
+function tog(id){['auth','form'].forEach(x=>{$('#'+x).hidden=x!==id||!$('#'+x).hidden});}
+
+function chips(){$('#chips').replaceChildren(...['All',...CATS].map(c=>h('button',{class:'chip'+(c===cat?' on':''),onclick:()=>{cat=c;chips();render()}},c)))}
+function top(){$('#acts').replaceChildren(
+  user?h('button',{class:'pri',onclick:()=>tog('form')},'+ Post'):h('button',{class:'pri',onclick:()=>tog('auth')},'Sign in'),
+  user&&h('button',{class:'chip',onclick:()=>sb.auth.signOut()},'Sign out'))}
+$('#fC').append(...CATS.map(c=>h('option',{value:c},c)));
+$('#fF').onchange=e=>{const l=[...e.target.files];files=l;
+  if(l.length>8||l.some(f=>f.size>50*1024*1024)){e.target.value='';files=[];toast('Up to 8 files, 50 MB each')}};
+$('#aSwap').onclick=()=>{mode=mode==='in'?'up':'in';const up=mode==='up';
+  $('#aTitle').textContent=up?'Create account':'Sign in';$('#aGo').textContent=up?'Create account':'Sign in';
+  $('#aNameRow').hidden=!up;$('#aSwap').textContent=up?'Already have an account? Sign in':'New here? Create an account'};
+$('#aGo').onclick=async()=>{
+  const email=$('#aE').value.trim(),password=$('#aP').value;
+  if(!email||password.length<6)return toast('Enter your email and a password of 6+ characters');
+  const r=mode==='up'?await sb.auth.signUp({email,password,options:{data:{name:$('#aN').value.trim()||email.split('@')[0]}}}):await sb.auth.signInWithPassword({email,password});
+  if(r.error)return toast(r.error.message);
+  if(mode==='up'&&!r.data.session)return toast('Check your email to confirm, then sign in');
+  $('#auth').hidden=true;$('#aP').value='';toast('Welcome, '+nm())};
+
+function busy(){const a=document.activeElement;return a&&$('#feed').contains(a)&&/INPUT|TEXTAREA/.test(a.tagName)}
+document.addEventListener('focusout',()=>{if(pend)setTimeout(render,50)});
+function render(){
+  if(busy()){pend=true;return}pend=false;
+  const f=$('#feed');f.replaceChildren();
+  const list=mods.filter(m=>cat==='All'||m.cat===cat);
+  if(!ready)f.append(h('p',{class:'empty'},'Loading posts…'));
+  else if(!list.length)f.append(h('p',{class:'empty'},cat==='All'?'No posts yet. Sign in and tap “+ Post” to share the first idea or mod.':'Nothing in '+cat+' yet.'));
+  list.forEach(m=>f.append(card(m)));
+}
+function card(m){
+  const n=likes.filter(l=>l.mod_id===m.id).length,mine=user&&likes.some(l=>l.mod_id===m.id&&l.user_id===user.id);
+  const cs=comments.filter(c=>c.mod_id===m.id),o=openC===m.id;
+  return h('article',{class:'card'},
+    h('div',{class:'meta'},h('span',{class:'tag'},m.cat||'Other'),h('span',{},(m.author||'Anonymous')+' · '+ago(m.created_at))),
+    h('h3',{},m.title),
+    m.descr&&h('p',{class:'desc'},m.descr),
+    h('div',{class:'acts'},
+      h('button',{class:'b'+(mine?' on':''),onclick:()=>like(m,mine)},'👍 '+n),
+      h('button',{class:'b',onclick:()=>{openC=o?null:m.id;render()}},'💬 '+cs.length),
+      ...(m.files||[]).filter(f=>safe(f.url)).map(f=>h('a',{class:'b dl',href:f.url,target:'_blank',rel:'noopener noreferrer',download:f.name,onclick:()=>sb.rpc('bump_dl',{mod:m.id})},'⬇ '+f.name)),
+      safe(m.link)&&h('a',{class:'b dl',href:m.link,target:'_blank',rel:'noopener noreferrer',onclick:()=>sb.rpc('bump_dl',{mod:m.id})},'🔗 Download link'),
+      m.dls>0&&h('span',{class:'meta'},m.dls+' downloads'),
+      user&&m.user_id===user.id&&h('button',{class:'b del',onclick:e=>del(e.target,m)},'Delete')),
+    o&&h('div',{class:'cm'},
+      ...cs.map(c=>h('p',{},h('b',{},(c.author||'Anonymous')+' '),c.body)),
+      user?h('div',{class:'row'},h('input',{id:'ci',maxlength:300,placeholder:'Write a comment',onkeydown:e=>e.key==='Enter'&&comment(m)}),h('button',{class:'b dl',onclick:()=>comment(m)},'Send')):h('p',{class:'note'},'Sign in to comment.')));
+}
+function need(){toast('Sign in first');$('#auth').hidden=false;scrollTo(0,0)}
+async function like(m,mine){if(!user)return need();
+  const r=mine?await sb.from('likes').delete().match({mod_id:m.id,user_id:user.id}):await sb.from('likes').insert({mod_id:m.id});
+  if(r.error)toast(r.error.message);load()}
+async function comment(m){if(!user)return need();const t=$('#ci').value.trim();if(!t)return;
+  const r=await sb.from('comments').insert({mod_id:m.id,body:t,author:nm()});if(r.error)return toast(r.error.message);load()}
+function del(b,m){if(b.dataset.s){(async()=>{
+    if((m.files||[]).length)await sb.storage.from('mod-files').remove(m.files.map(f=>f.path));
+    const r=await sb.from('mods').delete().eq('id',m.id);if(r.error)toast(r.error.message);load()})();return}
+  b.dataset.s=1;b.textContent='Tap again to delete';setTimeout(()=>{b.textContent='Delete';delete b.dataset.s},3000)}
+
+$('#postBtn').onclick=async()=>{
+  if(!user)return need();
+  const title=$('#fT').value.trim();if(!title)return toast('Add a title first');
+  const link=$('#fL').value.trim();if(link&&!safe(link))return toast('Links must start with https://');
+  const btn=$('#postBtn');btn.disabled=true;toast(files.length?'Uploading files…':'Posting…');
+  const up=[];
+  for(const f of files){
+    const path=user.id+'/'+Date.now()+'-'+f.name.replace(/[^\w.\-]/g,'_');
+    const r=await sb.storage.from('mod-files').upload(path,f);
+    if(r.error){btn.disabled=false;return toast('Upload failed: '+r.error.message)}
+    up.push({name:f.name,path,size:f.size,url:sb.storage.from('mod-files').getPublicUrl(path).data.publicUrl});
+  }
+  const r=await sb.from('mods').insert({title,descr:$('#fD').value.trim(),cat:$('#fC').value,link,author:nm(),files:up});
+  btn.disabled=false;if(r.error)return toast(r.error.message);
+  ['fT','fD','fL','fF'].forEach(i=>$('#'+i).value='');files=[];$('#form').hidden=true;toast('Posted');load()};
+
+async function load(){
+  const [m,c,l]=await Promise.all([
+    sb.from('mods').select('*').order('created_at',{ascending:false}).limit(200),
+    sb.from('comments').select('*').order('created_at').limit(1000),
+    sb.from('likes').select('mod_id,user_id').limit(5000)]);
+  if(m.error)$('#note').textContent='Can’t load the board: '+m.error.message;
+  mods=m.data||[];comments=c.data||[];likes=l.data||[];ready=true;render()}
+
+chips();top();render();
+if(SUPABASE_URL.startsWith('PASTE')){ready=true;$('#note').textContent='Setup needed: paste your Supabase project URL and anon key at the top of the script in index.html.';render()}
+else{
+  sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  sb.auth.onAuthStateChange((_e,s)=>{user=s&&s.user||null;top();render()});
+  load();
+}
+</script>
+</body>
+</html>
