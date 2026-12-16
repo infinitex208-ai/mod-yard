@@ -97,7 +97,6 @@ h3{font:700 22px/1.1 'Barlow Condensed',sans-serif;margin:8px 0 4px}
 <form class="form" id="form" hidden onsubmit="return false">
   <label for="fC">Category</label><select id="fC"></select>
   <label for="fT">Title</label><input id="fT" maxlength="80" placeholder="e.g. Realistic night lighting for timecyc">
-  <label for="fO">Owned by (who made this mod)</label><input id="fO" maxlength="40" placeholder="Leave empty to use your name">
   <label for="fD">Details</label><textarea id="fD" maxlength="2000" placeholder="What is it, how do you install it, what changed?"></textarea>
   <label for="fP">Photos of the mod (optional, up to 4 images, 8 MB each)</label>
   <input id="fP" type="file" accept="image/*" multiple>
@@ -195,7 +194,6 @@ function card(m){
   return h('article',{class:'card'},
     h('div',{class:'meta'},h('span',{class:'tag'},m.cat||'Other'),h('span',{},'Posted by '+(m.author||'Anonymous')+' · '+ago(m.created_at))),
     h('h3',{},m.title),
-    h('p',{class:'own'},'Owned by ',h('b',{},m.owner||m.author||'Unknown')),
     ph.length>0&&h('div',{class:'pics'},...ph.map(p=>h('a',{class:'pic'+(ph.length>1?' multi':''),href:p.url,target:'_blank',rel:'noopener noreferrer'},h('img',{src:p.url,alt:(m.title||'Mod')+' photo',loading:'lazy'})))),
     m.descr&&h('p',{class:'desc'},m.descr),
     (fl.length>0||safe(m.link))&&h('div',{class:'dlrow'},
@@ -247,9 +245,9 @@ $('#postBtn').onclick=async()=>{
     if(r.error){btn.disabled=false;return toast('Photo upload failed: '+r.error.message)}
     pu.push({path,url:sb.storage.from('mod-files').getPublicUrl(path).data.publicUrl});
   }
-  const r=await sb.from('mods').insert({title,descr:$('#fD').value.trim(),cat:$('#fC').value,link,author:nm(),owner:$('#fO').value.trim()||nm(),files:up,photos:pu});
+  const r=await sb.from('mods').insert({title,descr:$('#fD').value.trim(),cat:$('#fC').value,link,author:nm(),files:up,photos:pu});
   btn.disabled=false;if(r.error)return toast(r.error.message);
-  ['fT','fO','fD','fL','fF','fP'].forEach(i=>$('#'+i).value='');files=[];photos=[];$('#form').hidden=true;toast('Posted');load()};
+  ['fT','fD','fL','fF','fP'].forEach(i=>$('#'+i).value='');files=[];photos=[];$('#form').hidden=true;toast('Posted');load()};
 
 async function load(){
   try{const [m,c,l,rt]=await Promise.all([
